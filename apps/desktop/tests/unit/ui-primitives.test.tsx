@@ -3,9 +3,6 @@ import { FilterSelect } from '@/components/ui/FilterSelect';
 import { render, screen, userEvent } from '../helpers/render';
 
 // Responsable: Legarda
-// Objetivo: primitivas de UI compartidas.
-//   import { FilterSelect } from '@/components/ui/FilterSelect';
-//   import { render, screen, userEvent } from '../helpers/render';
 
 const FILTER_OPTIONS = ['TODOS', 'PENDIENTE', 'ENTREGADO'] as const;
 type FilterOption = (typeof FILTER_OPTIONS)[number];
