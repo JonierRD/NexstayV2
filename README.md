@@ -265,6 +265,12 @@ SAPAY está diseñado para operar desde el computador del hotel, sin requerir un
 
 El enfoque contempla minimizar los costos recurrentes y mantener la información bajo el control del establecimiento. Para una operación completamente local, todos los componentes necesarios deben estar disponibles en el equipo o en la red local, incluida la base de datos y cualquier servicio interno requerido.
 
+## 🚀 Demo web
+
+La guía para publicar una demostración académica con Render y Supabase está en
+[docs/DEPLOY_RENDER_SUPABASE.md](./docs/DEPLOY_RENDER_SUPABASE.md). Esta demo usa
+datos ficticios y no incluye aislamiento de datos entre hoteles.
+
 ## 📈 Estado del proyecto
 
 SAPAY se encuentra en desarrollo activo. Los módulos principales de operación hotelera están implementados y continúan recibiendo mejoras de funcionalidad, consistencia de datos y experiencia de usuario.

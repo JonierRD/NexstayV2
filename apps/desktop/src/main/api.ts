@@ -90,6 +90,11 @@ export async function startApi(paths: AppPaths): Promise<ApiHandle> {
   setEnv('SAPAY_USER_DATA', paths.userData);
   setEnv('JWT_SECRET', process.env.JWT_SECRET ?? 'sapay-prod-secret-change-me');
   setEnv('JWT_EXPIRES_IN', process.env.JWT_EXPIRES_IN ?? '12h');
+  setEnv('SEED_EXPOSE_CREDENTIALS', 'true');
+  setEnv(
+    'CORS_ORIGINS',
+    process.env.CORS_ORIGINS ?? 'http://localhost:5173,http://127.0.0.1:5173'
+  );
   setEnv('SMTP_HOST', process.env.SMTP_HOST ?? '');
   setEnv('SMTP_PORT', process.env.SMTP_PORT ?? '465');
   setEnv('SMTP_SECURE', process.env.SMTP_SECURE ?? 'true');

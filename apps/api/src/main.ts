@@ -54,16 +54,31 @@ async function bootstrap(): Promise<void> {
 
   const app = await NestFactory.create(AppModule);
   const config = app.get(ConfigService);
-  const port = config.get<number>('API_PORT') ?? 3333;
+  const port = Number(process.env.PORT ?? config.get<string>('API_PORT') ?? 3333);
+  if (!Number.isInteger(port) || port < 1 || port > 65535) {
+    throw new Error(`El puerto de la API no es válido: ${port}`);
+  }
+
+  const configuredOrigins = (config.get<string>('CORS_ORIGINS') ?? '')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+  if (process.env.NODE_ENV === 'production' && configuredOrigins.length === 0) {
+    throw new Error('CORS_ORIGINS debe incluir el origen público de la interfaz en producción.');
+  }
+  const localOrigins =
+    process.env.NODE_ENV === 'production'
+      ? []
+      : ['http://localhost:5173', 'http://127.0.0.1:5173'];
 
   app.enableCors({
-    origin: ['http://localhost:5173', 'http://127.0.0.1:5173']
+    origin: [...new Set([...localOrigins, ...configuredOrigins])]
   });
   app.use(express.json({ limit: '50mb' }));
   app.use(express.urlencoded({ extended: true, limit: '50mb' }));
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
 
-  await app.listen(port);
+  await app.listen(port, '0.0.0.0');
 }
 
 void bootstrap();

@@ -1,0 +1,14 @@
+node_modules
+**/node_modules
+**/dist
+**/out
+**/coverage
+.git
+.env
+.env.*
+apps/desktop/.env
+*.log
+*.docx
+*.pdf
+docs
+implementation_plan*.md

@@ -19,11 +19,17 @@ export class SeedService implements OnModuleInit {
   private readonly logger = new Logger(SeedService.name);
   private firstRunMarkerPath = '';
   private seededCredentials: SeededAdmin | null = null;
+  private readonly exposeFirstRunCredentials: boolean;
 
   constructor(
     private readonly prisma: PrismaService,
     private readonly config: ConfigService
   ) {
+    const exposeSetting = this.config.get<string>('SEED_EXPOSE_CREDENTIALS');
+    this.exposeFirstRunCredentials =
+      exposeSetting === 'true' ||
+      (exposeSetting !== 'false' && process.env.NODE_ENV !== 'production');
+
     // El archivo de credenciales vive junto a la DB del usuario
     const markerDir = this.config.get<string>('SAPAY_USER_DATA');
     if (markerDir) {
@@ -45,15 +51,28 @@ export class SeedService implements OnModuleInit {
       return;
     }
 
+    if (
+      !this.exposeFirstRunCredentials &&
+      !this.config.get<string>('SEED_ADMIN_PASSWORD')?.trim()
+    ) {
+      throw new Error(
+        'SEED_ADMIN_PASSWORD es obligatorio cuando las credenciales de primer inicio no se exponen.'
+      );
+    }
+
     const seeded = await this.seedInitialAdmin();
-    this.seededCredentials = seeded;
-    this.persistSeededCredentials(seeded);
+    if (this.exposeFirstRunCredentials) {
+      this.seededCredentials = seeded;
+      this.persistSeededCredentials(seeded);
 
-    this.logger.warn(
-      `Primer arranque: se creó el administrador inicial ${seeded.email}. La contraseña temporal se guardó para mostrarla al usuario.`
-    );
+      this.logger.warn(
+        `Primer arranque: se creó el administrador inicial ${seeded.email}. La contraseña temporal se guardó para mostrarla al usuario.`
+      );
+    } else {
+      this.logger.log(`Se creó el administrador inicial ${seeded.email}.`);
+    }
 
-    if (process.env.SAPAY_DEBUG) {
+    if (process.env.SAPAY_DEBUG && this.exposeFirstRunCredentials) {
       console.log('[seed] Admin creado:', {
         email: seeded.email,
         temporaryPassword: seeded.temporaryPassword
@@ -66,6 +85,9 @@ export class SeedService implements OnModuleInit {
   }
 
   getSeededCredentials(): SeededAdmin | null {
+    if (!this.exposeFirstRunCredentials) {
+      return null;
+    }
     if (!this.hasPendingFirstRun()) {
       return null;
     }

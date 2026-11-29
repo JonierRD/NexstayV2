@@ -1,0 +1,50 @@
+services:
+  - type: web
+    name: nexstay-demo-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CORS_ORIGINS
+        sync: false
+      - key: SEED_EXPOSE_CREDENTIALS
+        value: "false"
+      - key: SEED_ADMIN_PASSWORD
+        sync: false
+      - key: SEED_ADMIN_NAME
+        value: Administrador Demo
+      - key: SEED_ADMIN_EMAIL
+        value: demo@nexstay.local
+      - key: SEED_ADMIN_CC
+        value: "9999999999"
+
+  - type: web
+    name: nexstay-demo-web
+    runtime: static
+    buildCommand: npm ci && npm run build --workspace @sapay/desktop
+    staticPublishPath: ./apps/desktop/out/renderer
+    envVars:
+      - key: ELECTRON_SKIP_BINARY_DOWNLOAD
+        value: "1"
+      - key: VITE_API_URL
+        fromService:
+          type: web
+          name: nexstay-demo-api
+          envVarKey: RENDER_EXTERNAL_URL
+    headers:
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
