@@ -7,15 +7,6 @@ declare global {
   interface Window {
     sapay?: {
       getConfig: () => Promise<{ apiUrl: string }>;
-      askAssistant: (payload: {
-        messages: Array<{ role: 'user' | 'assistant'; content: string }>;
-        pageContext: {
-          pageName: string;
-          userRole: 'ADMIN' | 'RECEPTION' | 'CLEANING';
-          appName: string;
-          pageSummary: string;
-        };
-      }) => Promise<string>;
     };
   }
 }

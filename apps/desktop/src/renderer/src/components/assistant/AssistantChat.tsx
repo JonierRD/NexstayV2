@@ -1,20 +1,32 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Bot, MessageCircle, Send, Sparkles, X, RotateCcw } from 'lucide-react';
 import { Button } from '../ui/Button';
-import { askOpenRouter, buildPageContext, type ChatMessage } from '../../lib/openrouter';
-import type { PublicUser } from '../../lib/api';
+import { askAssistant, type ChatMessage } from '../../lib/assistant';
 
 type AssistantChatProps = {
-  user: PublicUser;
   pageKey: string;
   pageTitle: string;
 };
 
-const MAX_MESSAGES = 5;
+const MAX_USER_MESSAGES = 10;
+const MAX_INPUT_LENGTH = 1200;
 
-export function AssistantChat({ user, pageKey, pageTitle }: AssistantChatProps) {
+function createConversationId(): string {
+  if (typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
+
+export function AssistantChat({ pageKey, pageTitle }: AssistantChatProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState('');
+  const [conversationId, setConversationId] = useState(createConversationId);
+  const [sentMessageCount, setSentMessageCount] = useState(0);
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       role: 'assistant' as const,
@@ -24,11 +36,6 @@ export function AssistantChat({ user, pageKey, pageTitle }: AssistantChatProps) 
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const endOfMessagesRef = useRef<HTMLDivElement | null>(null);
-
-  const pageContext = useMemo(
-    () => buildPageContext(pageKey, user.role),
-    [pageKey, user.role]
-  );
 
   useEffect(() => {
     endOfMessagesRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -41,31 +48,29 @@ export function AssistantChat({ user, pageKey, pageTitle }: AssistantChatProps) 
       return;
     }
 
+    if (sentMessageCount >= MAX_USER_MESSAGES) {
+      setError(`Este chat permite ${MAX_USER_MESSAGES} preguntas. Reinicia la conversación para continuar.`);
+      return;
+    }
+
     const nextMessages: ChatMessage[] = [
       ...messages,
       { role: 'user' as const, content: trimmedInput }
     ];
 
-    if (nextMessages.length > MAX_MESSAGES) {
-      setError('El asistente solo permite 5 mensajes por conversación. Reinicia el chat para continuar.');
-      return;
-    }
-
     setMessages(nextMessages);
+    setSentMessageCount((count) => count + 1);
     setInput('');
     setError(null);
     setIsLoading(true);
 
     try {
-      const reply = await askOpenRouter(nextMessages, pageContext);
+      const reply = await askAssistant(nextMessages, pageKey, conversationId);
       setMessages((current) => {
         const updated: ChatMessage[] = [
           ...current,
           { role: 'assistant' as const, content: reply }
         ];
-        if (updated.length > MAX_MESSAGES) {
-          return updated.slice(updated.length - MAX_MESSAGES);
-        }
         return updated;
       });
     } catch (err) {
@@ -88,6 +93,8 @@ export function AssistantChat({ user, pageKey, pageTitle }: AssistantChatProps) 
     ]);
     setError(null);
     setInput('');
+    setConversationId(createConversationId());
+    setSentMessageCount(0);
   }
 
   return (
@@ -165,6 +172,8 @@ export function AssistantChat({ user, pageKey, pageTitle }: AssistantChatProps) 
               <input
                 value={input}
                 onChange={(event) => setInput(event.target.value)}
+                maxLength={MAX_INPUT_LENGTH}
+                disabled={sentMessageCount >= MAX_USER_MESSAGES}
                 onKeyDown={(event) => {
                   if (event.key === 'Enter' && !event.shiftKey) {
                     event.preventDefault();
@@ -178,7 +187,7 @@ export function AssistantChat({ user, pageKey, pageTitle }: AssistantChatProps) 
               <Button
                 type="button"
                 onClick={() => void handleSend()}
-                disabled={!trimmedInput || isLoading}
+                disabled={!trimmedInput || isLoading || sentMessageCount >= MAX_USER_MESSAGES}
                 className="h-9 w-9 rounded-xl p-0"
                 aria-label="Enviar pregunta"
               >
@@ -186,7 +195,10 @@ export function AssistantChat({ user, pageKey, pageTitle }: AssistantChatProps) 
               </Button>
             </div>
             <p className="mt-2 text-[9px] text-[#85756d]">
-              Límite: {messages.length}/{MAX_MESSAGES} mensajes
+              Límite: {sentMessageCount}/{MAX_USER_MESSAGES} preguntas
+            </p>
+            <p className="mt-1 text-[9px] text-[#85756d]">
+              No incluyas datos personales ni contraseñas.
             </p>
           </div>
         </div>

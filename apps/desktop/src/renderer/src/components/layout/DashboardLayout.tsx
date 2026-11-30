@@ -163,8 +163,8 @@ export function DashboardLayout({ user, onLogout }: DashboardLayoutProps): React
                 })
               : null}
           </RouteGuard>
-          {settings?.aiEnabled && resolvedUser && window.sapay?.askAssistant && (
-            <AssistantChat user={resolvedUser} pageKey={active} pageTitle={pageTitle} />
+          {settings?.aiEnabled && resolvedUser && (
+            <AssistantChat pageKey={active} pageTitle={pageTitle} />
           )}
         </div>
       </div>

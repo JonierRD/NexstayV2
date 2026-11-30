@@ -14,8 +14,8 @@ Navegador
 ```
 
 El renderer se sirve como archivos estáticos, pero sigue siendo interactivo y
-consume la API. El asistente IA de escritorio no se muestra en esta versión web
-porque depende del puente seguro de Electron.
+consume la API. El asistente web y de escritorio usa un endpoint autenticado de
+la API; la clave del proveedor de IA permanece en el servidor.
 
 ## 1. Preparar Supabase
 
@@ -35,6 +35,9 @@ porque depende del puente seguro de Electron.
    - `DATABASE_URL`: la cadena de Supabase del paso anterior.
    - `SEED_ADMIN_PASSWORD`: crea una contraseña temporal fuerte para la cuenta
      demo. No la pongas en el código.
+   - `OPENROUTER_API_KEY`: crea una clave de OpenRouter con límite de gasto y
+     guárdala como variable secreta solo en el servicio de API. Nunca la
+     configures en el Static Site ni en una variable `VITE_*`.
    - `CORS_ORIGINS`: el origen exacto del Static Site, por ejemplo
      `https://nexstay-demo-web.onrender.com`, sin `/` al final. Verifica el
      dominio que Render asigne y actualiza esta variable si es diferente.
@@ -43,6 +46,9 @@ porque depende del puente seguro de Electron.
 5. Espera a que termine el despliegue. Al arrancar, la API aplica las
    migraciones Prisma sobre la base vacía y crea el administrador demo y las
    habitaciones iniciales.
+6. Si el Blueprint ya existía antes de añadir la clave, abre el servicio
+   `nexstay-demo-api` en Render, entra a **Environment**, añade
+   `OPENROUTER_API_KEY` como variable secreta y guarda para volver a desplegar.
 
 La cuenta inicial usa `demo@nexstay.local`, rol **Administrador** y la
 contraseña que configuraste en `SEED_ADMIN_PASSWORD`. El endpoint público de
@@ -62,8 +68,18 @@ primer inicio no revela las credenciales en producción.
 
 - Usa datos inventados; esta configuración no ofrece aislamiento por hotel ni
   está preparada para información real.
-- El asistente IA está oculto en web; su implementación actual depende de
-  Electron.
+- El asistente solo responde sobre el uso de SAPAY. Requiere
+  `OPENROUTER_API_KEY` en el servidor, respeta la opción de IA en Configuración
+  y limita cada cuenta a 10 preguntas por conversación, 5 cada 10 minutos y 30
+  al día. También limita cada pregunta a 1200 caracteres y la respuesta a 500
+  tokens. Los límites se verifican en la API y el historial de uso no guarda el
+  texto de las conversaciones.
+- El asistente recibe contexto estático del módulo y del rol, no registros ni
+  datos en tiempo real del hotel. El servidor rechaza preguntas fuera del
+  alcance y detecta formatos habituales de correos, teléfonos, identificaciones
+  y credenciales; aun así, no escribas datos personales en el chat.
+- Los límites de la aplicación no reemplazan el límite de gasto configurado en
+  OpenRouter. No introduzcas datos reales de huéspedes en esta demo.
 - El restablecimiento por correo requiere configurar SMTP. Sin SMTP no se debe
   contar con esa función durante la demostración.
 - Los servicios gratuitos pueden tardar en responder después de estar inactivos.

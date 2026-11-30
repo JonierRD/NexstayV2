@@ -17,6 +17,10 @@ services:
         value: "false"
       - key: SEED_ADMIN_PASSWORD
         sync: false
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: OPENROUTER_MODEL
+        value: openai/gpt-4o-mini
       - key: SEED_ADMIN_NAME
         value: Administrador Demo
       - key: SEED_ADMIN_EMAIL

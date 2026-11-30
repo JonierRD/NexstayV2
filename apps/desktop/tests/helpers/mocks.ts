@@ -3,13 +3,12 @@ import { vi } from 'vitest';
 type SapayBridge = NonNullable<Window['sapay']>;
 
 /**
- * Instala el puente IPC que el preload expone en produccion.
- * Necesario para `resolveApiBaseUrl` y para el asistente.
+ * Instala el puente IPC que el preload expone en producción.
+ * Necesario para `resolveApiBaseUrl` en la aplicación de escritorio.
  */
 export function installSapayBridge(overrides: Partial<SapayBridge> = {}): SapayBridge {
   const bridge: SapayBridge = {
     getConfig: vi.fn<SapayBridge['getConfig']>(async () => ({ apiUrl: 'http://api.test' })),
-    askAssistant: vi.fn<SapayBridge['askAssistant']>(async () => 'Respuesta de prueba'),
     ...overrides
   };
   window.sapay = bridge;

@@ -15,6 +15,7 @@ import { UsersModule } from './users/users.module';
 import { ReservationsModule } from './reservations/reservations.module';
 import { TankWashModule } from './tank-wash/tank-wash.module';
 import { FinanceModule } from './finance/finance.module';
+import { AssistantModule } from './assistant/assistant.module';
 
 @Module({
   imports: [
@@ -38,7 +39,8 @@ import { FinanceModule } from './finance/finance.module';
     UsersModule,
     ReservationsModule,
     TankWashModule,
-    FinanceModule
+    FinanceModule,
+    AssistantModule
   ],
   controllers: [AppController]
 })

@@ -45,7 +45,22 @@ model User {
   reservations  Reservation[]   @relation("ReservationCreatedBy")
   reservationPayments ReservationPayment[]
   stayPayments StayPayment[]
+  assistantUsages AssistantUsage[]
   @@map("users")
+}
+
+model AssistantUsage {
+  id             Int      @id @default(autoincrement())
+  userId         String   @map("usuario_id")
+  conversationId String   @map("conversacion_id")
+  createdAt      DateTime @default(now()) @map("creado_en")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([userId, conversationId, createdAt])
+  @@index([createdAt])
+  @@map("assistant_usage")
 }
 
 enum RoomType {
