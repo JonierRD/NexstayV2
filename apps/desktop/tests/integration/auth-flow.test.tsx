@@ -27,6 +27,7 @@ function pathnameOf(input: RequestInfo | URL): string {
 }
 
 async function submitLogin(role: 'ADMIN' | 'RECEPTION' | 'CLEANING') {
+  await screen.findByRole('heading', { name: /bienvenido a sapay hotel/i });
   const user = userEvent.setup();
   await user.click(screen.getByRole('button', { name: /iniciar sesión/i }));
   await user.type(screen.getByPlaceholderText('Ingresa tu usuario'), '1000000001');
