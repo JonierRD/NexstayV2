@@ -135,7 +135,12 @@ export class AssistantService {
     await this.cleanupExpiredUsage(now, retentionDate);
 
     await this.prisma.$transaction(async (transaction) => {
-      await transaction.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${userId}))`;
+      await transaction.$queryRaw`
+        WITH advisory_lock AS MATERIALIZED (
+          SELECT pg_advisory_xact_lock(hashtext(${userId}))
+        )
+        SELECT 1 FROM advisory_lock
+      `;
 
       const [conversationCount, windowCount, dailyCount] = await Promise.all([
         transaction.assistantUsage.count({ where: { userId, conversationId } }),
