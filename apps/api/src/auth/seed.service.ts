@@ -107,7 +107,7 @@ export class SeedService implements OnModuleInit {
     const email = (this.config.get<string>('SEED_ADMIN_EMAIL') ?? 'admin@sapay.local').toLowerCase();
     const cc = this.config.get<string>('SEED_ADMIN_CC') ?? '0000000000';
     const temporaryPassword =
-      this.config.get<string>('SEED_ADMIN_PASSWORD') ?? this.generateSecurePassword();
+      this.config.get<string>('SEED_ADMIN_PASSWORD')?.trim() || this.generateSecurePassword();
 
     const passwordHash = await hashPassword(temporaryPassword);
 
