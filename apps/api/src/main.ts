@@ -54,7 +54,7 @@ async function bootstrap(): Promise<void> {
 
   const app = await NestFactory.create(AppModule);
   const config = app.get(ConfigService);
-  const port = Number(process.env.PORT ?? config.get<string>('API_PORT') ?? 3333);
+  const port = Number(process.env.API_PORT ?? process.env.PORT ?? 3333);
   if (!Number.isInteger(port) || port < 1 || port > 65535) {
     throw new Error(`El puerto de la API no es válido: ${port}`);
   }

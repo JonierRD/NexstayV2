@@ -6,7 +6,6 @@ dist-api
 .env
 .env.*
 !.env.example
-!.env.docker.example
 first-run.json
 *.log
 coverage

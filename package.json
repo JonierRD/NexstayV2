@@ -20,10 +20,6 @@
     "prisma:push": "npm run prisma:db:push --workspace @sapay/database",
     "prisma:studio": "npm run prisma:studio --workspace @sapay/database",
     "db:sync": "npm run prisma:push && npm run prisma:generate",
-    "docker:up": "docker compose --env-file .env.docker up -d --build",
-    "docker:down": "docker compose --env-file .env.docker down",
-    "docker:logs": "docker compose --env-file .env.docker logs -f api",
-    "docker:reset": "docker compose --env-file .env.docker down -v",
     "format": "prettier --write ."
   },
   "devDependencies": {
