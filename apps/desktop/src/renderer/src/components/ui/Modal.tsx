@@ -55,7 +55,7 @@ export function Modal({
     >
       <div
         className={cn(
-          'app-modal relative w-full rounded-2xl border border-sapay-350 bg-white p-5 shadow-[0_30px_80px_rgba(0,0,0,0.25)]',
+          'app-modal relative flex max-h-[calc(100dvh-2rem)] w-full flex-col overflow-hidden rounded-2xl border border-sapay-350 bg-white p-4 text-[12px] shadow-[0_30px_80px_rgba(0,0,0,0.25)] sm:p-5',
           maxWidthClass,
           className
         )}
@@ -71,13 +71,15 @@ export function Modal({
 
         {title && (
           typeof title === 'string' ? (
-            <h2 className="text-[15px] font-semibold text-sapay-950">{title}</h2>
+            <div className="border-b border-sapay-300 pb-3 pr-10">
+              <h2 className="text-[15px] font-bold text-sapay-950">{title}</h2>
+            </div>
           ) : (
             title
           )
         )}
 
-        <div className={cn(title ? 'mt-4' : '')}>{children}</div>
+        <div className={cn('app-modal-body min-h-0 overflow-y-auto', title ? 'mt-4' : '')}>{children}</div>
       </div>
     </div>
   );

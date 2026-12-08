@@ -464,6 +464,51 @@ img {
   box-shadow: none !important;
 }
 
+/* Todos los modales comparten controles y paneles internos con bordes visibles. */
+.app-modal input:not([type='checkbox']):not([type='radio']),
+.app-modal select,
+.app-modal textarea {
+  border-color: hsl(var(--sapay-350));
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    background-color 150ms ease;
+}
+
+.app-modal input:not([type='checkbox']):not([type='radio']):focus,
+.app-modal select:focus,
+.app-modal textarea:focus {
+  border-color: hsl(var(--sapay-650));
+  box-shadow: 0 0 0 3px hsl(var(--sapay-650) / 0.14);
+  outline: none;
+}
+
+/* Algunos formularios usan un contenedor redondeado como campo compuesto. */
+.app-modal input.bg-transparent,
+.app-modal select.bg-transparent {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.app-modal input.bg-transparent:focus,
+.app-modal select.bg-transparent:focus {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.dark .app-modal input:not([type='checkbox']):not([type='radio']),
+.dark .app-modal select,
+.dark .app-modal textarea {
+  border-color: hsl(var(--sapay-400));
+}
+
+.dark .app-modal input:not([type='checkbox']):not([type='radio']):focus,
+.dark .app-modal select:focus,
+.dark .app-modal textarea:focus {
+  border-color: hsl(var(--sapay-600));
+  box-shadow: 0 0 0 3px hsl(var(--sapay-600) / 0.18);
+}
+
 .dark option {
   background-color: hsl(var(--sapay-150));
   color: hsl(var(--sapay-950));
@@ -482,6 +527,19 @@ img {
 .dark .shadow-lg,
 .dark .shadow-xl {
   box-shadow: none !important;
+}
+
+/* El dashboard conserva separacion entre sus tarjetas tambien en modo oscuro. */
+.dark .dashboard-card {
+  border-color: hsl(var(--sapay-400));
+  background-color: hsl(var(--sapay-150)) !important;
+  box-shadow: 0 7px 18px rgb(0 0 0 / 28%) !important;
+}
+
+.dark .dashboard-hero {
+  background-color: hsl(var(--sapay-950-solid));
+  border-color: hsl(var(--sapay-800-solid) / 0.65);
+  box-shadow: 0 10px 24px rgb(0 0 0 / 25%) !important;
 }
 
 .dark input::placeholder,

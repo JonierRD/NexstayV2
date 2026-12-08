@@ -301,6 +301,21 @@ export function useReception(_user?: PublicUser) {
     .filter((reservation) => reservation.status === 'CONFIRMADA' && reservation.roomNumber === selectedRoom?.number && reservation.checkIn.slice(0, 10) >= checkInDate)
     .sort((a, b) => a.checkIn.localeCompare(b.checkIn))[0] ?? null,
   [reservations, selectedRoom?.number, checkInDate]);
+  // Próxima reserva confirmada por habitación: permite avisar en el selector
+  // que la habitación ya está reservada para una fecha próxima.
+  const upcomingReservationsByRoom = useMemo(() => {
+    const map = new Map<string, Reservation>();
+    for (const reservation of reservations) {
+      if (reservation.status !== 'CONFIRMADA') continue;
+      const date = reservation.checkIn.slice(0, 10);
+      if (date <= checkInDate) continue;
+      const current = map.get(reservation.roomNumber);
+      if (!current || date < current.checkIn.slice(0, 10)) {
+        map.set(reservation.roomNumber, reservation);
+      }
+    }
+    return map;
+  }, [reservations, checkInDate]);
 
   return {
     step,
@@ -323,6 +338,7 @@ export function useReception(_user?: PublicUser) {
     ccHistory,
     availableRooms,
     upcomingReservation,
+    upcomingReservationsByRoom,
     handleSearchClient,
     handleSelectCc,
     clearClientData,

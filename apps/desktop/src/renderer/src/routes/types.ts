@@ -14,6 +14,7 @@ export type ModuleKey =
   | 'habitaciones'
   | 'clientes'
   | 'ventas'
+  | 'parqueadero'
   | 'auditoria'
   | 'lavanderia'
   | 'inventario'

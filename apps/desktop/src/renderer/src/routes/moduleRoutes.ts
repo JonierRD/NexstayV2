@@ -9,6 +9,7 @@ import {
   BedDouble,
   CalendarCheck,
   CalendarDays,
+  Car,
   ClipboardList,
   ConciergeBell,
   DollarSign,
@@ -33,6 +34,7 @@ import { IngresosGastosPage } from '../pages/IngresosGastosPage';
 import { InventarioPage } from '../pages/InventarioPage';
 import { LavanderiaPage } from '../pages/LavanderiaPage';
 import { LavadoTanquePage } from '../pages/LavadoTanquePage';
+import { ParqueaderoPage } from '../pages/ParqueaderoPage';
 import { PerfilPage } from '../pages/PerfilPage';
 import { RecepcionPage } from '../pages/RecepcionPage';
 import { ReservasPage } from '../pages/ReservasPage';
@@ -152,6 +154,19 @@ export const moduleRoutes: AppRoute[] = [
         'Ventas: registro de ventas de tienda, inventario y cierre de consumo por huéspedes o clientes.'
     },
     component: VentasPage
+  },
+  {
+    key: 'parqueadero',
+    path: '/parqueadero',
+    meta: {
+      title: 'Parqueadero',
+      roles: staff,
+      section: 'main',
+      icon: Car,
+      assistantSummary:
+        'Parqueadero: control de parqueadero mensual y gestión asociada al huésped o cliente.'
+    },
+    component: ParqueaderoPage
   },
   {
     key: 'lavanderia',
